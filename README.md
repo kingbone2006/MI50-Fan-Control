@@ -54,7 +54,7 @@ Phiên bản **v3.0** nâng cấp cơ chế **nhận diện ĐỘNG 100% chip qu
 
 ### 2. 🌀 Điều khiển quạt bo mạch chủ & Nhận diện Chip ĐỘNG (Dynamic Detection)
 * **Nhận diện phần cứng động 100%:** Tự động phát hiện chính xác model chip SuperIO và tên bo mạch chủ của từng máy trong cài đặt (không hardcode ITE8772).
-* **Tương thích rộng rãi:** Hỗ trợ đa dạng các dòng bo mạch chủ phổ biến (Intel X79, X99, Z390, Z490, Z690, Z790, AMD B450, B550, X570, B650, AM5...).
+* **Tương thích rộng rãi:** Hỗ trợ đa dạng các dòng bo mạch chủ phổ biến (Intel X79, X99, AM5...).
 * **Tự động nhận diện quạt thực tế**: Chỉ hiển thị các cổng quạt đang có quạt cắm và hoạt động (**RPM > 0**).
 * Điều chỉnh công suất xung quạt từ **0% đến 100%**.
 * Khôi phục quyền điều khiển mặc định khi thoát phần mềm.
@@ -169,7 +169,7 @@ Starting with **v3.0**, the application features **100% Dynamic SuperIO Chip Ide
 
 ### 2. 🌀 Motherboard Fan Speed Control & Dynamic Chip Detection
 * **100% Dynamic Hardware Detection**: Automatically identifies and displays the exact SuperIO chip model and motherboard name for each machine in Settings (no static ITE8772 hardcoding).
-* **Broad Compatibility**: Supports popular enthusiast, workstation, and server motherboards (Intel X79, X99, Z390, Z490, Z690, Z790, AMD B450, B550, X570, B650, AM5...).
+* **Broad Compatibility**: Supports popular enthusiast, workstation, and server motherboards (Intel X79, X99, AM5...).
 * **Active Fan Detection**: Filters and displays only fan headers with physical fans spinning (**Live RPM > 0**).
 * Full range hardware PWM speed adjustment from **0% to 100%**.
 * Restores default hardware fan profiles upon application exit.

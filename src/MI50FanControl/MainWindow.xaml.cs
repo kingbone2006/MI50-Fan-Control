@@ -12,15 +12,44 @@ namespace MI50FanControl
     {
         private readonly MainViewModel _vm;
         private NotifyIcon? _notifyIcon;
+        private Views.SupportWindow? _support;
         private bool _isExplicitExit = false;
 
-        public MainWindow()
+        public MainWindow(bool uiTest = false)
         {
             InitializeComponent();
-            _vm = new MainViewModel();
+            _vm = new MainViewModel(uiTest);
             DataContext = _vm;
+            _isExplicitExit = uiTest;
+            if (!uiTest)
+            {
+                InitializeSystemTray();
+                IsVisibleChanged += (_, e) =>
+                {
+                    if (!(bool)e.NewValue)
+                    {
+                        _support?.Close();
+                        return;
+                    }
+                    Dispatcher.InvokeAsync(() =>
+                    {
+                        if (!Services.SupportPrompt.OnOpen(Services.SupportPrompt.StateDirectory, IsVisible, (bool)e.OldValue)) return;
+                        try
+                        {
+                            ShowSupport();
+                        }
+                        catch (Exception ex) { Services.LogService.Instance.Warn("Support", ex.Message); }
+                    }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                };
+            }
+        }
 
-            InitializeSystemTray();
+        internal void ShowSupport()
+        {
+            if (_support != null) { _support.Activate(); return; }
+            _support = new Views.SupportWindow(Random.Shared.Next(3)) { Owner = this };
+            _support.Closed += (_, _) => _support = null;
+            _support.Show();
         }
 
         private void InitializeSystemTray()
@@ -51,7 +80,7 @@ namespace MI50FanControl
                 }
 
                 _notifyIcon.Icon = appIcon ?? SystemIcons.Application;
-                _notifyIcon.Text = "AMD MI50 / Radeon PRO VII Fan Controller";
+                _notifyIcon.Text = "MI50 Fan Control";
                 _notifyIcon.Visible = true;
 
                 // Context Menu
@@ -76,7 +105,7 @@ namespace MI50FanControl
         {
             menu.Items.Clear();
 
-            var showItem = new ToolStripMenuItem("📊 Mở Giao Diện (Dashboard)", null, (s, e) => RestoreWindow());
+            var showItem = new ToolStripMenuItem("📊 " + Services.LocalizationService.Instance["TrayShow"], null, (s, e) => RestoreWindow());
             showItem.Font = new Font(showItem.Font, System.Drawing.FontStyle.Bold);
             menu.Items.Add(showItem);
 
@@ -97,7 +126,7 @@ namespace MI50FanControl
                     _ => "📈 "
                 };
 
-                var item = new ToolStripMenuItem($"{iconPrefix}{prof.Name}", null, (s, e) =>
+                var item = new ToolStripMenuItem($"{iconPrefix}{prof.LocalizedName}", null, (s, e) =>
                 {
                     _vm.SettingsService.Current.ActiveCurveProfileId = prof.Id;
                     _vm.SettingsService.Current.GlobalManualOverride = false;
@@ -113,11 +142,11 @@ namespace MI50FanControl
             }
 
             menu.Items.Add(new ToolStripSeparator());
-            var exitItem = new ToolStripMenuItem("❌ Thoát / Exit", null, (s, e) => ExitApplication());
+            var exitItem = new ToolStripMenuItem("❌ " + Services.LocalizationService.Instance["TrayExit"], null, (s, e) => ExitApplication());
             menu.Items.Add(exitItem);
         }
 
-        private void RestoreWindow()
+        internal void RestoreWindow()
         {
             Show();
             WindowState = WindowState.Normal;
@@ -134,16 +163,9 @@ namespace MI50FanControl
             e.Handled = true;
         }
 
-        private void ExitApplication()
+        internal void ExitApplication()
         {
             _isExplicitExit = true;
-            _vm.Shutdown();
-            if (_notifyIcon != null)
-            {
-                _notifyIcon.Visible = false;
-                _notifyIcon.Dispose();
-                _notifyIcon = null;
-            }
             System.Windows.Application.Current.Shutdown();
         }
 

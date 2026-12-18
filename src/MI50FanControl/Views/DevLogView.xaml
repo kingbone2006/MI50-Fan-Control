@@ -22,14 +22,14 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel>
-                <TextBlock Text="🛠️ Nhật Ký Gỡ Lỗi &amp; Chế Độ Nhà Phát Triển" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                <TextBlock Text="Xem chi tiết giao tiếp phần cứng Ring0, AMD ADL Telemetry, SuperIO PWM writes và kiểm tra phần cứng trực tiếp." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock Text="{loc:Loc LogTitle}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBlock Text="{loc:Loc LogDesc}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Button Content="📋 Sao Chép" Command="{Binding CopyLogsCommand}" Style="{StaticResource PrimaryButton}" Padding="12,6" Margin="0,0,8,0"/>
-                <Button Content="💾 Lưu File Log" Command="{Binding SaveLogFileCommand}" Style="{StaticResource PrimaryButton}" Padding="12,6" Margin="0,0,8,0"/>
-                <Button Content="🧹 Xóa Log" Command="{Binding ClearLogsCommand}" Style="{StaticResource PrimaryButton}" Padding="12,6"/>
+                <Button Content="{loc:Loc CopyLogs}" Command="{Binding CopyLogsCommand}" Style="{StaticResource PrimaryButton}" Padding="12,6" Margin="0,0,8,0"/>
+                <Button Content="{loc:Loc SaveLogs}" Command="{Binding SaveLogFileCommand}" Style="{StaticResource PrimaryButton}" Padding="12,6" Margin="0,0,8,0"/>
+                <Button Content="{loc:Loc ClearLogs}" Command="{Binding ClearLogsCommand}" Style="{StaticResource PrimaryButton}" Padding="12,6"/>
             </StackPanel>
         </Grid>
 
@@ -43,35 +43,28 @@
 
                 <!-- Filter Selector -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Bộ lọc:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ComboBox Width="130" SelectedValue="{Binding SelectedFilter, Mode=TwoWay}" SelectedValuePath="Content" VerticalAlignment="Center">
-                        <ComboBoxItem Content="All" IsSelected="True"/>
-                        <ComboBoxItem Content="Hardware"/>
-                        <ComboBoxItem Content="AMD ADL"/>
-                        <ComboBoxItem Content="PWM"/>
-                        <ComboBoxItem Content="Errors"/>
+                    <TextBlock Text="{loc:Loc LogFilter}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox Width="160" SelectedValue="{Binding SelectedFilter, Mode=TwoWay}" SelectedValuePath="Tag" VerticalAlignment="Center">
+                        <ComboBoxItem Tag="All" Content="{loc:Loc FilterAll}" IsSelected="True"/>
+                        <ComboBoxItem Tag="Hardware" Content="{loc:Loc FilterHardware}"/>
+                        <ComboBoxItem Tag="AMD ADL" Content="AMD ADL"/>
+                        <ComboBoxItem Tag="PWM" Content="PWM"/>
+                        <ComboBoxItem Tag="Errors" Content="{loc:Loc FilterErrors}"/>
                     </ComboBox>
                 </StackPanel>
 
                 <!-- Direct Hardware Action Buttons -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock Text="Thử phần cứng trực tiếp:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <Button Content="🔄 Quét Lại" Command="{Binding RescanHardwareCommand}" Style="{StaticResource PrimaryButton}" Padding="10,4" Margin="0,0,6,0"/>
-                    <Button Content="Ép 100% PWM" Command="{Binding Force100Command}" Background="#DC2626" Foreground="#FFFFFF" FontWeight="Bold" Padding="10,4" Margin="0,0,6,0">
+                    <TextBlock Text="{loc:Loc LogActions}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Button Content="{loc:Loc ReadRpm}" Command="{Binding RescanHardwareCommand}" Style="{StaticResource PrimaryButton}" Padding="10,4" Margin="0,0,6,0"/>
+                    <Button Content="GPU 100% (5s)" Command="{Binding Force100Command}" Background="#DC2626" Foreground="#FFFFFF" FontWeight="Bold" Padding="10,4" Margin="0,0,6,0">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="4"/>
                             </Style>
                         </Button.Resources>
                     </Button>
-                    <Button Content="Ép 50% PWM" Command="{Binding Force50Command}" Background="#F59E0B" Foreground="#0D1117" FontWeight="Bold" Padding="10,4" Margin="0,0,6,0">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="4"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
-                    <Button Content="Khôi Phục BIOS" Command="{Binding RestoreBiosCommand}" Background="#10B981" Foreground="#FFFFFF" FontWeight="Bold" Padding="10,4">
+                    <Button Content="{loc:Loc BiosRestore}" Command="{Binding RestoreBiosCommand}" Background="#10B981" Foreground="#FFFFFF" FontWeight="Bold" Padding="10,4">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="4"/>

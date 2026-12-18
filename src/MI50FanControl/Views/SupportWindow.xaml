@@ -1,0 +1,54 @@
+<Window x:Class="MI50FanControl.Views.SupportWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="452" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" ResizeMode="NoResize" Background="{StaticResource BgDarkBrush}"
+        FontFamily="{StaticResource MainFont}" Icon="/Assets/app.ico">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="22,16">
+        <TextBlock Text="MI50 FAN CONTROL" Foreground="{StaticResource AccentCyanBrush}" FontWeight="Bold" FontSize="11"/>
+        <TextBlock x:Name="Heading" TextWrapping="Wrap" FontWeight="Bold" FontSize="21" Margin="0,6,0,10" Foreground="{StaticResource TextPrimaryBrush}"/>
+        <Button x:Name="ToggleGuide" Click="Guide_Click" Style="{StaticResource SecondaryButton}" Padding="8,8" Margin="0,0,0,10"/>
+        <StackPanel x:Name="Guide" Visibility="Collapsed">
+            <StackPanel.Resources>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="#161B22"/>
+                    <Setter Property="CornerRadius" Value="6"/>
+                    <Setter Property="Padding" Value="12,8"/>
+                    <Setter Property="Margin" Value="0,6,0,8"/>
+                </Style>
+            </StackPanel.Resources>
+            <TextBlock x:Name="GuideIntro" TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}"/>
+            <TextBlock x:Name="StepOne" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+            <Border><DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="Sign in" Foreground="White" FontWeight="Bold"/>
+                <TextBlock Text="kingbone2006 / MI50-Fan-Control" Foreground="#58A6FF" TextTrimming="CharacterEllipsis"/>
+            </DockPanel></Border>
+            <TextBlock x:Name="StepTwo" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+            <Border><StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="Watch      Fork       ➜   " Foreground="#B1BAC4" VerticalAlignment="Center"/>
+                <Border BorderBrush="#E3B341" BorderThickness="2" Background="#21262D" Padding="14,3" Margin="0"><TextBlock Text="☆  Star  ▾" Foreground="White" FontWeight="Bold"/></Border>
+            </StackPanel></Border>
+            <TextBlock x:Name="StepThree" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+            <Image x:Name="StarredImage" Source="/Assets/star.png" Stretch="Uniform" MaxHeight="62" Margin="0,6,0,12"/>
+            <Button x:Name="OpenRepo" Click="Repo_Click" Style="{StaticResource PrimaryButton}" Padding="10,8"/>
+            <TextBox x:Name="RepoAddress" IsReadOnly="True" Foreground="#58A6FF" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Center" Margin="0,4,0,0"/>
+        </StackPanel>
+        <StackPanel x:Name="Donation">
+        <TextBlock x:Name="Invitation" TextWrapping="Wrap" FontSize="14" LineHeight="21" Foreground="{StaticResource TextPrimaryBrush}"/>
+        <StackPanel x:Name="BankPanel" Margin="0,14,0,0" HorizontalAlignment="Center">
+            <Border Background="White" CornerRadius="10" Padding="6">
+                <Image x:Name="Qr" Source="/Assets/donate_qr.jpg" Height="248" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Border>
+            <TextBlock Text="Quét mã OCB bằng ứng dụng ngân hàng" Margin="0,6,0,0" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel x:Name="CoffeePanel" Margin="0,18,0,0">
+            <Button Content="Buy me a coffee on Ko-fi ↗" Style="{StaticResource PrimaryButton}" Click="Coffee_Click" Padding="16,10"/>
+            <TextBox x:Name="Address" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextSecondaryBrush}" HorizontalContentAlignment="Center" Margin="0,6,0,0"/>
+        </StackPanel>
+        </StackPanel>
+        <TextBlock x:Name="Thanks" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,15,0,12"/>
+        <Button x:Name="Dismiss" Click="Dismiss_Click" Padding="14,7" HorizontalAlignment="Right"/>
+    </StackPanel>
+    </ScrollViewer>
+</Window>

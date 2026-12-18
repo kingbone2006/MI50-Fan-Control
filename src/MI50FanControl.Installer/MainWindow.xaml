@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Cài Đặt AMD MI50 / Radeon PRO VII Fan Controller" 
+        Title="Cài Đặt MI50 Fan Control" 
         Height="580" Width="660"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
@@ -63,7 +63,7 @@
                 <Image x:Name="AppLogoImage" Width="44" Height="44" Margin="0,0,14,0" VerticalAlignment="Center"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="HeaderTitleText" Text="Cài Đặt MI50 Fan Control" FontWeight="Bold" FontSize="18" Foreground="#F0F6FC"/>
-                    <TextBlock x:Name="HeaderSubtitleText" Text="Tác giả: Vũ Quốc Hải • AMD Radeon Instinct MI50 / Radeon PRO VII" FontSize="12" Foreground="#8B949E"/>
+                    <TextBlock x:Name="HeaderSubtitleText" Text="Tác giả: Vũ Quốc Hải" FontSize="12" Foreground="#8B949E"/>
                 </StackPanel>
             </StackPanel>
 
@@ -98,10 +98,8 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button x:Name="DownloadDotNetBtn" Content="📥 Tải .NET 8 Ngay" Click="DownloadDotNetBtn_Click" Visibility="Collapsed"
-                                    Background="#00D2FF" Foreground="#0D1117" FontWeight="Bold" BorderThickness="0" Padding="12,6" Margin="0,0,8,0" Cursor="Hand"/>
-                            <Button x:Name="RecheckBtn" Content="🔄 Kiểm Tra Lại" Click="RecheckBtn_Click" Visibility="Collapsed"
-                                    Background="#21262D" Foreground="#F0F6FC" BorderBrush="#30363D" BorderThickness="1" Padding="10,6" Cursor="Hand"/>
+
+
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -113,14 +111,13 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="InstallPathBox" FontSize="13" Background="#0D1117" Foreground="#F0F6FC" BorderBrush="#30363D" Padding="10,6" VerticalAlignment="Center"/>
-                    <Button x:Name="BrowseBtn" Grid.Column="1" Content="Duyệt..." Click="BrowseBtn_Click" 
-                            Background="#21262D" Foreground="#F0F6FC" BorderBrush="#30363D" BorderThickness="1" Padding="14,6" Margin="8,0,0,0" Cursor="Hand"/>
+                    <TextBox x:Name="InstallPathBox" IsReadOnly="True" FontSize="13" Background="#0D1117" Foreground="#F0F6FC" BorderBrush="#30363D" Padding="10,6" VerticalAlignment="Center"/>
+
                 </Grid>
 
                 <TextBlock x:Name="OptionsLabel" Text="Tùy chọn bổ sung:" FontWeight="SemiBold" FontSize="13" Foreground="#F0F6FC" Margin="0,0,0,8"/>
                 <CheckBox x:Name="DesktopShortcutCheck" Content="Tạo biểu tượng lối tắt ngoài màn hình (Desktop Shortcut)" IsChecked="True" Foreground="#F0F6FC" FontSize="12" Margin="0,0,0,10" Cursor="Hand"/>
-                <CheckBox x:Name="StartWithWindowsCheck" Content="Khởi động cùng Windows khi bật máy (Start with Windows)" IsChecked="True" Foreground="#38BDF8" FontWeight="SemiBold" FontSize="12" Cursor="Hand"/>
+
                 
                 <TextBlock x:Name="StartWithWindowsHint" Text="💡 Đã tự động tích chọn khởi động cùng Windows để tự động tối ưu quạt khi mở máy." Foreground="#8B949E" FontSize="11" Margin="22,4,0,0"/>
             </StackPanel>
@@ -132,96 +129,6 @@
                 <TextBlock x:Name="ProgressStatusText" Text="Đang giải nén và cài đặt các tập tin hệ thống..." FontWeight="SemiBold" FontSize="14" Foreground="#F0F6FC" Margin="0,0,0,12"/>
                 <ProgressBar x:Name="InstallProgressBar" Height="8" Minimum="0" Maximum="100" IsIndeterminate="True" Foreground="#00D2FF" Background="#30363D" Margin="0,0,0,8"/>
                 <TextBlock x:Name="ProgressSubText" Text="Đang nạp trình điều khiển SuperIO &amp; thiết lập tự khởi động..." FontSize="12" Foreground="#8B949E"/>
-            </StackPanel>
-        </Border>
-
-        <!-- Body Step 3: Donate Screen (VietQR or Ko-fi) -->
-        <Border x:Name="DonatePanel" Grid.Row="1" Background="#161B22" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8" Padding="16" Visibility="Collapsed">
-            <Grid>
-                <!-- 3A: Vietnamese VietQR Mode -->
-                <Grid x:Name="VietQrContainer">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="8" Padding="4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Image x:Name="DonateQrImage" Height="220" Stretch="Uniform"/>
-                    </Border>
-
-                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="DonateTitleText" Text="☕ Mời Tác Giả Ly Cafe Ủng Hộ Dự Án" FontWeight="Bold" FontSize="15" Foreground="#F0F6FC" Margin="0,0,0,6"/>
-                        <TextBlock x:Name="DonateDescText" Text="Nếu phần mềm giúp ích cho công việc và làm mát hiệu quả GPU của bạn, hãy quét mã QR ủng hộ tác giả một ly cafe để tiếp tục duy trì &amp; phát triển dự án nhé! ❤️" 
-                                   TextWrapping="Wrap" FontSize="12" Foreground="#8B949E" LineHeight="18" Margin="0,0,0,10"/>
-
-                        <Border Background="#0D1117" BorderBrush="#30363D" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,14">
-                            <StackPanel>
-                                <TextBlock Text="🏦 Ngân Hàng Phương Đông (OCB)" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold"/>
-                                <TextBlock Text="STK: 0200100000542007" FontSize="12" FontWeight="Bold" Foreground="#F0F6FC" Margin="0,2,0,0"/>
-                                <TextBlock Text="Chủ TK: VU QUOC HAI" FontSize="11" Foreground="#8B949E"/>
-                            </StackPanel>
-                        </Border>
-
-                        <StackPanel Orientation="Horizontal">
-                            <Button x:Name="DonatedBtn" Content="❤️ Tôi Đã Ủng Hộ" Click="DonatedBtn_Click" 
-                                    Background="#10B981" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Padding="14,8" Cursor="Hand" Margin="0,0,10,0"/>
-                            <Button x:Name="NoMoneyBtn" Content="😅 Tôi Không Có Tiền" Click="NoMoneyBtn_Click" 
-                                    Background="#30363D" Foreground="#F0F6FC" BorderBrush="#8B949E" BorderThickness="1" FontWeight="SemiBold" Padding="14,8" Cursor="Hand"/>
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
-
-                <!-- 3B: English Ko-fi Mode -->
-                <Grid x:Name="KofiContainer" Visibility="Collapsed">
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520">
-                        <TextBlock Text="☕ Buy the Creator a Coffee on Ko-fi" FontWeight="Bold" FontSize="17" Foreground="#F0F6FC" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                        <TextBlock Text="If this application helps keep your AMD Radeon Instinct MI50 / Radeon PRO VII cool and quiet, please consider supporting the creator on Ko-fi to help maintain and improve this project! ❤️" 
-                                   TextWrapping="Wrap" FontSize="13" Foreground="#8B949E" HorizontalAlignment="Center" TextAlignment="Center" LineHeight="18" Margin="0,0,0,18"/>
-
-                        <!-- Ko-fi Link Card -->
-                        <Border Background="#0D1117" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,20">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="💖 Ko-fi Page:" FontSize="12" Foreground="#38BDF8" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="https://ko-fi.com/kingbone2006" FontSize="14" FontWeight="Bold" Foreground="#F0F6FC" HorizontalAlignment="Center" Margin="0,4,0,10"/>
-                                <Button Content="☕ Open Ko-fi Page" Click="OpenKofiBtn_Click" 
-                                        Background="#FF5E5B" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Padding="18,8" HorizontalAlignment="Center" Cursor="Hand"/>
-                            </StackPanel>
-                        </Border>
-
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Button x:Name="DonatedBtnEn" Content="❤️ I Have Supported" Click="DonatedBtn_Click" 
-                                    Background="#10B981" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Padding="16,8" Cursor="Hand" Margin="0,0,12,0"/>
-                            <Button x:Name="NoMoneyBtnEn" Content="😅 I Don't Have Money" Click="NoMoneyBtn_Click" 
-                                    Background="#30363D" Foreground="#F0F6FC" BorderBrush="#8B949E" BorderThickness="1" FontWeight="SemiBold" Padding="16,8" Cursor="Hand"/>
-                        </StackPanel>
-
-                    </StackPanel>
-                </Grid>
-            </Grid>
-        </Border>
-
-        <!-- Body Step 4: Star GitHub Repo Screen -->
-        <Border x:Name="StarPanel" Grid.Row="1" Background="#161B22" BorderBrush="#30363D" BorderThickness="1" CornerRadius="8" Padding="16" Visibility="Collapsed">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock x:Name="StarTitleText" Text="⭐ Tặng 1 Sao (Star) Trên GitHub Ủng Hộ Dự Án" FontWeight="Bold" FontSize="15" Foreground="#F59E0B" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                <TextBlock x:Name="StarDescText" Text="Không sao cả bạn nhé! Bạn chỉ cần bấm tặng 1 Sao (Star) cho dự án trên GitHub là đã giúp đỡ tác giả rất nhiều rồi! 🌟" 
-                           TextWrapping="Wrap" FontSize="12" Foreground="#8B949E" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,12"/>
-
-                <!-- Star Screenshot Image Guide -->
-                <Border Background="#0D1117" BorderBrush="#30363D" BorderThickness="1" CornerRadius="6" Padding="8" HorizontalAlignment="Center" Margin="0,0,0,14">
-                    <Image x:Name="StarGuideImage" Height="48" Stretch="Uniform"/>
-                </Border>
-
-                <!-- Link -->
-                <TextBlock HorizontalAlignment="Center" Margin="0,0,0,16" Cursor="Hand">
-                    <Hyperlink NavigateUri="https://github.com/kingbone2006/MI50-Fan-Control" RequestNavigate="Hyperlink_RequestNavigate">
-                        <Run Text="🔗 https://github.com/kingbone2006/MI50-Fan-Control" Foreground="#58A6FF" FontSize="12" FontWeight="SemiBold"/>
-                    </Hyperlink>
-                </TextBlock>
-
-                <!-- Countdown Continue Button -->
-                <Button x:Name="StarContinueBtn" Content="⏳ Vui lòng chờ (10s)..." IsEnabled="False" Click="StarContinueBtn_Click" 
-                        Background="#21262D" Foreground="#8B949E" BorderBrush="#30363D" BorderThickness="1" FontWeight="Bold" Padding="20,10" HorizontalAlignment="Center" Cursor="Hand"/>
             </StackPanel>
         </Border>
 
@@ -245,7 +152,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock Text="v3.0.0 • Made with ❤️ by kingbone2006" Foreground="#6E7681" FontSize="11" VerticalAlignment="Center"/>
+            <TextBlock Text="v4.0.7 • kingbone2006" Foreground="#6E7681" FontSize="11" VerticalAlignment="Center"/>
 
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">

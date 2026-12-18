@@ -16,12 +16,17 @@
                 <TextBlock Text="{loc:Loc FanManagerDesc}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
             </StackPanel>
 
-            <!-- Fans Configuration List -->
-            <ItemsControl ItemsSource="{Binding Fans}">
+            <TextBlock Text="{Binding Summary}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <CheckBox IsChecked="{Binding ShowAll}" Style="{StaticResource ModernCheckBox}" Margin="0,0,0,16">
+                <TextBlock Text="{loc:Loc ShowAllChannels}" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+            </CheckBox>
+            <!-- Filter only the view. Save and control always use the complete channel list. -->
+            <ItemsControl ItemsSource="{Binding VisibleFans}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource ModernCard}" Margin="0,0,0,16">
                             <StackPanel>
+                                <TextBlock Text="{Binding StateText}" Foreground="#E3B341" FontSize="12" Margin="0,0,0,6"/>
                                 <!-- Top Row: Header & Live RPM -->
                                 <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions>
@@ -35,19 +40,24 @@
                                         <TextBlock Text="🌀" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
 
-                                    <!-- Custom Name Input -->
+                                    <!-- Custom Name Input & Role Badge -->
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding SensorName}" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <TextBlock Text="{Binding SensorName}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                            <Border CornerRadius="4" Padding="6,2" Background="#1E293B" BorderBrush="#38BDF8" BorderThickness="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding BadgeText}" FontSize="10" FontWeight="Bold" Foreground="#38BDF8"/>
+                                            </Border>
+                                        </StackPanel>
                                         <TextBox Text="{Binding CustomName, UpdateSourceTrigger=PropertyChanged}" FontSize="14" FontWeight="Bold" 
                                                  Background="#161B22" Foreground="{StaticResource TextPrimaryBrush}" BorderBrush="{StaticResource BorderDarkBrush}" 
-                                                 Padding="8,4" Margin="0,4,0,0" Width="260" HorizontalAlignment="Left"/>
+                                                 Padding="8,4" Margin="0,2,0,0" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
 
                                     <!-- Live RPM & Current PWM -->
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Border Background="#161B22" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="Live: " Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"/>
+                                                <TextBlock Text="{loc:Loc LiveLabel}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"/>
                                                 <TextBlock Text="{Binding LiveRpmText}" FontWeight="Bold" Foreground="#38BDF8" FontSize="12"/>
                                             </StackPanel>
                                         </Border>
@@ -62,8 +72,17 @@
 
                                 <Separator Background="{StaticResource BorderDarkBrush}" Margin="0,0,0,14"/>
 
+                                <!-- CPU Fan Protected Notice -->
+                                <Border Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,14"
+                                        Visibility="{Binding IsCpuFan, Converter={StaticResource BoolToVisibility}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🛡️ " VerticalAlignment="Center" FontSize="14"/>
+                                        <TextBlock Text="{loc:Loc CpuFanDesc}" Foreground="#A7F3D0" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+
                                 <!-- Mode Selection Row -->
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                <StackPanel Orientation="Horizontal" IsEnabled="{Binding HasControl}" Margin="0,0,0,14">
                                     <TextBlock Text="{loc:Loc ControlMode}" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,20,0"/>
 
                                     <RadioButton Content="{loc:Loc ModeCurve}" GroupName="{Binding Identifier}" Style="{StaticResource ModernRadioButton}" Margin="0,0,16,0"
@@ -74,10 +93,11 @@
 
                                     <RadioButton Content="{loc:Loc ModeBios}" GroupName="{Binding Identifier}" Style="{StaticResource ModernRadioButton}"
                                                  IsChecked="{Binding Mode, Converter={StaticResource RadioBoolConverter}, ConverterParameter={x:Static models:FanControlMode.BiosDefault}}"/>
+
                                 </StackPanel>
 
-                                <!-- Sliders for Limits & Fixed Speed -->
-                                <Grid>
+                                <!-- Sliders for Limits & Fixed Speed (Disabled if in BIOS Default mode) -->
+                                <Grid IsEnabled="{Binding IsBiosDefaultMode, Converter={StaticResource InverseBool}}">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>

@@ -171,7 +171,7 @@ namespace MI50FanControl.ViewModels
             var newProf = new FanCurveProfile
             {
                 Id = Guid.NewGuid().ToString(),
-                Name = $"Custom Curve {Profiles.Count + 1}",
+                Name = $"{_loc["CurveCustom"]} {Profiles.Count + 1}",
                 Points = new System.Collections.Generic.List<CurvePoint>
                 {
                     new CurvePoint(30, 25),
@@ -204,7 +204,7 @@ namespace MI50FanControl.ViewModels
             var dup = new FanCurveProfile
             {
                 Id = Guid.NewGuid().ToString(),
-                Name = $"{SelectedProfile.Name} (Copy)",
+                Name = $"{SelectedProfile.LocalizedName} ({_loc["CopySuffix"]})",
                 Points = SelectedProfile.Points.Select(p => new CurvePoint(p.Temperature, p.FanSpeedPercent)).ToList()
             };
 

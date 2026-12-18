@@ -1,0 +1,8 @@
+MI50 Fan Control 4.0.7 — Kiểm tra sau khi cài (Windows x64)
+
+1. Bộ cài có .NET 8 và PawnIO Setup 2.2.0. Nếu được yêu cầu, khởi động lại Windows. Không cần chạy bộ cài driver riêng.
+2. Thoát các chương trình điều tốc khác. Kiểm tra tên GPU và nhiệt độ, bo mạch và chip Super I/O trong Cài đặt. Kiểm tra driver bằng lệnh sc.exe query PawnIO. RUNNING không bảo đảm từng đầu cắm hỗ trợ PWM.
+3. Để GPU không tải. Xác minh dây quạt GPU theo sơ đồ bo mạch, bật PWM trong BIOS. Không chọn CPU_FAN, bơm hoặc cổng chưa xác định. Số thứ tự trong phần mềm có thể khác số trên bo mạch.
+4. Trong Quản lý quạt chọn một cổng, đặt Cố định 70% và Lưu. Tắt ghi đè thủ công trên Dashboard. Thử 90% và quan sát trực tiếp quạt GPU, CPU, case. Test 100% trong 5 giây hiển thị PWM đọc lại và RPM trước/sau. Cảm biến RPM có thể ghép sai; quạt chung hub hoặc splitter sẽ đổi cùng nhau.
+5. Nếu đúng quạt thay đổi, chọn Theo đường cong và Lưu. Nếu không, chọn BIOS và Lưu hoặc Thoát từ khay. Không chạy tải nặng khi chưa xác minh làm mát. Không chọn cổng thì cả Test và bảo vệ quá nhiệt đều không ghi PWM.
+6. Khi báo lỗi, gửi phiên bản, thông tin phần cứng, chế độ BIOS, loại dây và kết quả Test. Kiểm tra thông tin riêng tư trước khi chia sẻ nhật ký.

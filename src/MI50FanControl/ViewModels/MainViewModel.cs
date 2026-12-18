@@ -49,11 +49,13 @@ namespace MI50FanControl.ViewModels
         public ICommand NavigateSettingsCommand { get; }
         public ICommand NavigateDevLogsCommand { get; }
 
-        public MainViewModel()
+        private readonly bool _uiTest;
+        public MainViewModel(bool uiTest = false)
         {
+            _uiTest = uiTest;
             _loc = LocalizationService.Instance;
             _settingsService = new SettingsService();
-            _settingsService.Load();
+            if (!uiTest) _settingsService.Load();
 
             _loc.SetLanguage(_settingsService.Current.Language);
 
@@ -122,11 +124,14 @@ namespace MI50FanControl.ViewModels
                 CurveEditorVM.RefreshProfiles();
             };
 
+            if (uiTest) { IsLoading = false; return; }
+
             // Hook live engine telemetry updates
             _engine.TelemetryUpdated += OnEngineTelemetryUpdated;
 
             // Start hardware engine & background monitoring loop
             _engine.Start();
+            SettingsVM.RefreshHardwareInfo();
 
             // Auto check updates on startup (after 3 seconds)
             if (_settingsService.Current.AutoCheckUpdates)
@@ -183,6 +188,7 @@ namespace MI50FanControl.ViewModels
 
         public void Shutdown()
         {
+            if (_uiTest) return;
             _engine.Dispose();
             _settingsService.Save();
         }

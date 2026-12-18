@@ -34,8 +34,6 @@ namespace MI50FanControl.ViewModels
         public ICommand ClearLogsCommand { get; }
         public ICommand RescanHardwareCommand { get; }
         public ICommand Force100Command { get; }
-        public ICommand Force50Command { get; }
-        public ICommand Force0Command { get; }
         public ICommand RestoreBiosCommand { get; }
 
         public DevLogViewModel(FanControlEngine engine)
@@ -47,9 +45,7 @@ namespace MI50FanControl.ViewModels
             SaveLogFileCommand = new RelayCommand(SaveLogToFile);
             ClearLogsCommand = new RelayCommand(ClearLogs);
             RescanHardwareCommand = new RelayCommand(RescanHardware);
-            Force100Command = new RelayCommand(() => DirectTestPwm(100f));
-            Force50Command = new RelayCommand(() => DirectTestPwm(50f));
-            Force0Command = new RelayCommand(() => DirectTestPwm(0f));
+            Force100Command = new RelayCommand(() => _engine.TriggerTest100Percent());
             RestoreBiosCommand = new RelayCommand(DirectRestoreBios);
 
             _logService.EntryAdded += OnEntryAdded;
@@ -96,11 +92,11 @@ namespace MI50FanControl.ViewModels
             {
                 string text = _logService.GetAllLogsAsText();
                 WpfClipboard.SetText(text);
-                _logService.Info("DevLogs", "Đã sao chép toàn bộ nhật ký vào Clipboard.");
+                _logService.Info("DevLogs", LocalizationService.T("LogsCopied"));
             }
             catch (Exception ex)
             {
-                _logService.Error("DevLogs", $"Lỗi sao chép: {ex.Message}");
+                _logService.Error("DevLogs", LocalizationService.T("CopyFailed", ex.Message));
             }
         }
 
@@ -115,7 +111,7 @@ namespace MI50FanControl.ViewModels
 
                 string logPath = Path.Combine(logDir, $"mi50_debug_{DateTime.Now:yyyyMMdd_HHmmss}.log");
                 _logService.SaveLogToFile(logPath);
-                _logService.Success("DevLogs", $"Đã lưu nhật ký vào file: {logPath}");
+                _logService.Success("DevLogs", LocalizationService.T("LogsSaved", logPath));
 
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                 {
@@ -126,7 +122,7 @@ namespace MI50FanControl.ViewModels
             }
             catch (Exception ex)
             {
-                _logService.Error("DevLogs", $"Lỗi lưu file: {ex.Message}");
+                _logService.Error("DevLogs", LocalizationService.T("SaveFailed", ex.Message));
             }
         }
 
@@ -134,27 +130,19 @@ namespace MI50FanControl.ViewModels
         {
             _logService.Clear();
             DisplayedEntries.Clear();
-            _logService.Info("DevLogs", "Nhật ký đã được làm sạch.");
+            _logService.Info("DevLogs", LocalizationService.T("LogsCleared"));
         }
 
         private void RescanHardware()
         {
-            _logService.Hardware("Rescan", "Thực hiện quét lại toàn bộ phần cứng...");
-            _engine.SuperIo.RefreshActiveFans();
-        }
-
-        private void DirectTestPwm(float percent)
-        {
-            _logService.Hardware("Direct Test", $"[Dev Console] Gửi lệnh PWM trực tiếp: {percent:F0}%");
-            _engine.SuperIo.SetAllFansSpeed(percent);
-            _engine.GpuTelemetry.SetGpuFanSpeedPercent(percent);
+            _logService.Hardware("Rescan", LocalizationService.T("RefreshingRpm"));
+            _engine.SuperIo.UpdateTelemetry();
         }
 
         private void DirectRestoreBios()
         {
-            _logService.Hardware("Direct Test", "[Dev Console] Khôi phục điều khiển BIOS...");
-            _engine.SuperIo.RestoreBiosControl();
-            _engine.GpuTelemetry.RestoreGpuFanDefault();
+            _logService.Hardware("Direct Test", LocalizationService.T("Releasing"));
+            _engine.ReleaseGpuFan();
         }
     }
 }

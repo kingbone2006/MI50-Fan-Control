@@ -19,8 +19,12 @@ namespace MI50FanControl.Views
             _settingsService = settingsService;
             _updateService = updateService;
 
+            bool vi = LocalizationService.Instance.CurrentLanguage == "vi";
+            CurrentLabel.Text = vi ? "Phiên bản hiện tại: " : "Current: ";
+            LatestLabel.Text = vi ? "➔ Mới nhất: " : "➔ Latest: ";
+            CurrentVersionText.Text = UpdateService.CurrentVersionDisplay;
             NewVersionText.Text = string.IsNullOrEmpty(_updateInfo.LatestVersion) ? _updateInfo.Title : _updateInfo.LatestVersion;
-            ChangelogBox.Text = string.IsNullOrWhiteSpace(_updateInfo.Changelog) ? "Không có mô tả chi tiết cho bản phát hành này." : _updateInfo.Changelog;
+            ChangelogBox.Text = string.IsNullOrWhiteSpace(_updateInfo.Changelog) ? LocalizationService.Instance["NoNotes"] : _updateInfo.Changelog;
             DisableAutoCheck.IsChecked = !_settingsService.Current.AutoCheckUpdates;
         }
 
@@ -32,56 +36,50 @@ namespace MI50FanControl.Views
 
         private async void UpdateNowBtn_Click(object sender, RoutedEventArgs e)
         {
-            SaveSettings();
-
-            if (!string.IsNullOrEmpty(_updateInfo.DownloadUrl) && _updateInfo.DownloadUrl.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-            {
-                try
-                {
-                    DownloadProgressPanel.Visibility = Visibility.Visible;
-                    UpdateNowBtn.IsEnabled = false;
-                    IgnoreBtn.IsEnabled = false;
-
-                    var progress = new Progress<int>(percent =>
-                    {
-                        DownloadProgressBar.Value = percent;
-                        DownloadPercentText.Text = $"{percent}%";
-                    });
-
-                    string? installerPath = await _updateService.DownloadInstallerAsync(_updateInfo.DownloadUrl, progress);
-
-                    if (!string.IsNullOrEmpty(installerPath) && File.Exists(installerPath))
-                    {
-                        Process.Start(new ProcessStartInfo
-                        {
-                            FileName = installerPath,
-                            UseShellExecute = true,
-                            Verb = "runas"
-                        });
-
-                        System.Windows.Application.Current.Shutdown();
-                        return;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogService.Instance.Error("UpdateDialog", $"Lỗi tự động tải cập nhật: {ex.Message}");
-                }
-            }
-
-            // Fallback: Open browser to release page
+            bool clean = CleanInstall.IsChecked == true;
+            bool vi = LocalizationService.Instance.CurrentLanguage == "vi";
+            DownloadProgressPanel.Visibility = Visibility.Visible;
+            UpdateNowBtn.IsEnabled = IgnoreBtn.IsEnabled = CleanInstall.IsEnabled = false;
+            DownloadStatusText.Text = vi ? "Đang tải và xác minh SHA-256…" : "Downloading and checking SHA-256…";
+            string? path = null;
+            bool started = false;
             try
             {
-                string targetUrl = string.IsNullOrEmpty(_updateInfo.ReleaseUrl) ? UpdateService.GitHubRepoUrl : _updateInfo.ReleaseUrl;
-                Process.Start(new ProcessStartInfo
+                var progress = new Progress<int>(percent =>
                 {
-                    FileName = targetUrl,
-                    UseShellExecute = true
+                    DownloadProgressBar.Value = percent;
+                    DownloadPercentText.Text = $"{percent}%";
                 });
+                path = await _updateService.DownloadInstallerAsync(_updateInfo, progress);
+                if (!IsVisible) return;
+                if (path == null) throw new InvalidDataException("Missing or invalid GitHub release asset / SHA-256");
+                using var locked = File.OpenRead(path);
+                if (!UpdateService.IsVerified(locked, _updateInfo)) throw new InvalidDataException("SHA-256 mismatch");
+                var actual = FileVersionInfo.GetVersionInfo(path);
+                var version = Version.Parse(_updateInfo.LatestVersion.TrimStart('v'));
+                if (actual.FileMajorPart != version.Major || actual.FileMinorPart != version.Minor || actual.FileBuildPart != version.Build)
+                    throw new InvalidDataException("Setup version mismatch");
+                var launch = new ProcessStartInfo(path) { UseShellExecute = true, Verb = "runas" };
+                launch.ArgumentList.Add("--wait-pid");
+                launch.ArgumentList.Add(Environment.ProcessId.ToString());
+                if (clean) launch.ArgumentList.Add("--clean-update");
+                launch.ArgumentList.Add(vi ? "--lang=vi" : "--lang=en");
+                using var child = Process.Start(launch) ?? throw new IOException("Cannot start setup");
+                started = true;
+                SaveSettings();
+                ((MainWindow)System.Windows.Application.Current.MainWindow).ExitApplication();
             }
-            catch { }
-
-            Close();
+            catch (Exception ex)
+            {
+                LogService.Instance.Error("UpdateDialog", ex.Message);
+                System.Windows.MessageBox.Show((vi ? "Không thể cập nhật. Không gỡ bản hiện tại.\n" : "Update failed. The installed version was not removed.\n") + ex.Message, "MI50 Fan Control");
+            }
+            finally
+            {
+                if (!started && path != null) try { File.Delete(path); } catch { }
+                DownloadProgressPanel.Visibility = Visibility.Collapsed;
+                UpdateNowBtn.IsEnabled = IgnoreBtn.IsEnabled = CleanInstall.IsEnabled = true;
+            }
         }
 
         private void SaveSettings()

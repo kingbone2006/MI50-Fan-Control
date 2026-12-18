@@ -7,7 +7,7 @@ namespace MI50FanControl.Hardware
     public class AmdGpuTelemetryData
     {
         public bool IsAvailable { get; set; }
-        public string GpuName { get; set; } = "AMD Radeon Instinct MI50 / Radeon PRO VII";
+        public string GpuName { get; set; } = string.Empty;
         public float CoreTemperature { get; set; }
         public float MemoryTemperature { get; set; }
         public float GpuClockMhz { get; set; }
@@ -93,28 +93,13 @@ namespace MI50FanControl.Hardware
         [DllImport(AtiAdlDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int ADL2_New_QueryPMLogData_Get(IntPtr context, int adapterIndex, IntPtr pPMLogDataOutput);
 
-        [StructLayout(LayoutKind.Sequential)]
-        public struct ADLFanSpeedValue
-        {
-            public int iSize;
-            public int iSpeedType;
-            public int iFanSpeed;
-            public int iFlags;
-        }
-
-        [DllImport(AtiAdlDll, CallingConvention = CallingConvention.Cdecl)]
-        private static extern int ADL2_Overdrive5_FanSpeed_Set(IntPtr context, int adapterIndex, int thermalControllerIndex, ref ADLFanSpeedValue fanSpeedValue);
-
-        [DllImport(AtiAdlDll, CallingConvention = CallingConvention.Cdecl)]
-        private static extern int ADL2_Overdrive5_FanSpeedToDefault_Set(IntPtr context, int adapterIndex, int thermalControllerIndex);
-
         private IntPtr _context = IntPtr.Zero;
         private int _adapterIndex = -1;
         private uint _device = 0;
         private IntPtr _pLoggingAddress = IntPtr.Zero;
         private IntPtr _pQueryBuffer = IntPtr.Zero;
         private bool _isInitialized = false;
-        private string _adapterName = "AMD GPU";
+        private string _adapterName = string.Empty;
 
         private float _lastValidCore = 0;
         private float _lastValidMem = 0;
@@ -125,14 +110,14 @@ namespace MI50FanControl.Hardware
 
         public bool Initialize()
         {
-            LogService.Instance.Hardware("AMD ADL", "Bắt đầu khởi tạo kết nối driver AMD (atiadlxx.dll)...");
+            LogService.Instance.Hardware("AMD ADL", LocalizationService.T("AdlStart"));
 
             try
             {
                 int ret = ADL2_Main_Control_Create(AllocCallback, 1, out _context);
                 if (ret != 0 || _context == IntPtr.Zero)
                 {
-                    LogService.Instance.Error("AMD ADL", $"ADL2_Main_Control_Create thất bại: {ret}");
+                    LogService.Instance.Error("AMD ADL", LocalizationService.T("AdlCreate", ret));
                     return false;
                 }
 
@@ -146,7 +131,11 @@ namespace MI50FanControl.Hardware
                 {
                     Marshal.WriteInt32(new IntPtr(ptr.ToInt64() + i * adapterInfoSize), adapterInfoSize);
                 }
-                ADL2_Adapter_AdapterInfo_Get(_context, ptr, adapterInfoSize * numAdapters);
+                if (ADL2_Adapter_AdapterInfo_Get(_context, ptr, adapterInfoSize * numAdapters) != 0)
+                {
+                    Marshal.FreeHGlobal(ptr);
+                    return false;
+                }
 
                 for (int i = 0; i < numAdapters; i++)
                 {
@@ -156,8 +145,8 @@ namespace MI50FanControl.Hardware
                     if (info.VendorID == 0x1002 || (!string.IsNullOrEmpty(info.AdapterName) && info.AdapterName.Contains("Radeon", StringComparison.OrdinalIgnoreCase)))
                     {
                         _adapterIndex = info.AdapterIndex;
-                        _adapterName = string.IsNullOrWhiteSpace(info.AdapterName) ? "AMD Radeon Instinct MI50 / PRO VII" : info.AdapterName;
-                        LogService.Instance.Success("AMD ADL", $"Đã khớp GPU: '{_adapterName}' tại Index {_adapterIndex}");
+                        _adapterName = HardwareNames.Adapter(info.AdapterName, info.PNPString);
+                        LogService.Instance.Success("AMD ADL", LocalizationService.T("AdlMatch", _adapterName, _adapterIndex));
                         break;
                     }
                 }
@@ -186,12 +175,12 @@ namespace MI50FanControl.Hardware
                 }
 
                 _isInitialized = true;
-                LogService.Instance.Success("AMD ADL", "AMD ADL Telemetry Engine đã sẵn sàng.");
+                LogService.Instance.Success("AMD ADL", LocalizationService.T("AdlReady"));
                 return true;
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error("AMD ADL", $"Lỗi ADL: {ex.Message}");
+                LogService.Instance.Error("AMD ADL", LocalizationService.T("AdlError", ex.Message));
                 return false;
             }
         }
@@ -303,42 +292,9 @@ namespace MI50FanControl.Hardware
             return data;
         }
 
-        public bool SetGpuFanSpeedPercent(float percent)
-        {
-            if (_context == IntPtr.Zero || _adapterIndex < 0) return false;
-
-            try
-            {
-                var fanSpeed = new ADLFanSpeedValue
-                {
-                    iSize = Marshal.SizeOf(typeof(ADLFanSpeedValue)),
-                    iSpeedType = 1,
-                    iFanSpeed = (int)Math.Clamp(percent, 0f, 100f),
-                    iFlags = 1
-                };
-
-                int ret = ADL2_Overdrive5_FanSpeed_Set(_context, _adapterIndex, 0, ref fanSpeed);
-                return ret == 0;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        public void RestoreGpuFanDefault()
-        {
-            if (_context == IntPtr.Zero || _adapterIndex < 0) return;
-            try
-            {
-                ADL2_Overdrive5_FanSpeedToDefault_Set(_context, _adapterIndex, 0);
-            }
-            catch { }
-        }
-
         public void Dispose()
         {
-            RestoreGpuFanDefault();
+
 
             if (_pQueryBuffer != IntPtr.Zero)
             {

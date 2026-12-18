@@ -16,7 +16,7 @@ namespace MI50FanControl.ViewModels
         private float _gpuTemp = 0;
         private float _gpuClock = 0;
         private float _vramClock = 0;
-        private string _gpuName = "AMD Radeon Instinct MI50 / Radeon PRO VII";
+        private string _gpuName = string.Empty;
         private bool _isEmergency = false;
         private bool _isTesting100 = false;
         private int _testSecondsRemaining = 0;
@@ -40,7 +40,7 @@ namespace MI50FanControl.ViewModels
             }
         }
 
-        public string GpuTemperatureText => $"{_gpuTemp:F0}°C";
+        public string GpuTemperatureText => _gpuTemp > 0 ? $"{_gpuTemp:F0}°C" : "—";
         public double TempGaugeFraction => Math.Clamp(_gpuTemp / 100.0, 0.0, 1.0);
 
         public float GpuClock
@@ -56,7 +56,7 @@ namespace MI50FanControl.ViewModels
             }
         }
 
-        public string GpuClockText => $"{_gpuClock:F0} MHz";
+        public string GpuClockText => _gpuClock > 0 ? $"{_gpuClock:F0} MHz" : "—";
         public double GpuClockGaugeFraction => Math.Clamp(_gpuClock / 2000.0, 0.0, 1.0);
 
         public float VramClock
@@ -72,7 +72,7 @@ namespace MI50FanControl.ViewModels
             }
         }
 
-        public string VramClockText => $"{_vramClock:F0} MHz";
+        public string VramClockText => _vramClock > 0 ? $"{_vramClock:F0} MHz" : "—";
         public double VramClockGaugeFraction => Math.Clamp(_vramClock / 1200.0, 0.0, 1.0);
 
         public string GpuName
@@ -82,6 +82,10 @@ namespace MI50FanControl.ViewModels
         }
 
         public bool HasActiveFans => ActiveFans.Count > 0;
+        public int RunningCount => ActiveFans.Count(f => f.State == Hardware.FanState.Running);
+        public bool HasStall => ActiveFans.Any(f => f.IsStalled && !f.IsBiosDefaultMode);
+        private int _channelCount;
+        public string EmptyText => _loc[_channelCount == 0 ? "NoActiveFans" : "NoRunningFans"];
 
         public bool IsEmergency
         {
@@ -156,6 +160,7 @@ namespace MI50FanControl.ViewModels
             }
         }
 
+        public string TestFeedback => _engine.TestFeedback;
         public ICommand Test100Command { get; }
         public ICommand ToggleManualOverrideCommand { get; }
 
@@ -217,49 +222,72 @@ namespace MI50FanControl.ViewModels
             }
 
             IsEmergency = state.IsEmergencyOverheat;
+            OnPropertyChanged(nameof(TestFeedback));
             IsTesting100 = state.IsTest100Running;
             TestSecondsRemaining = state.Test100SecondsLeft;
 
             // Sync fan cards
-            bool activeCountChanged = false;
+            _channelCount = state.Fans.Count;
+            var target = Hardware.FanTarget.Resolve(_settingsService.Current.FanConfigs, state.Fans, 100, true, false)?.Fan;
+            int visibleIndex = 0;
             foreach (var hwFan in state.Fans)
             {
+                if (!hwFan.HasRpmHistory && hwFan != target) continue;
                 var existing = ActiveFans.FirstOrDefault(f => f.Identifier == hwFan.Identifier);
+                var cfg = _settingsService.Current.FanConfigs.FirstOrDefault(c => c.FanIdentifier == hwFan.Identifier);
+                bool isCpu = hwFan.IsCpuFan;
+                string defaultCustomName = hwFan.SensorName;
+                var mode = hwFan == target && cfg != null ? cfg.Mode : FanControlMode.BiosDefault;
+
                 if (existing == null)
                 {
-                    var cfg = _settingsService.Current.FanConfigs.FirstOrDefault(c => c.FanIdentifier == hwFan.Identifier);
+
                     var newCard = new FanCardViewModel
                     {
                         Id = hwFan.Id,
                         Identifier = hwFan.Identifier,
                         HardwareName = hwFan.HardwareName,
                         SensorName = hwFan.SensorName,
-                        CustomName = cfg?.CustomName ?? string.Empty,
-                        Mode = cfg?.Mode ?? FanControlMode.FollowCurve,
+                        IsCpuFan = isCpu,
+                        CustomName = !string.IsNullOrWhiteSpace(cfg?.CustomName) ? cfg.CustomName : defaultCustomName,
+                        Mode = mode,
                         MinSafePwm = cfg?.MinSafePwmPercent ?? 20f,
                         MaxSafePwm = cfg?.MaxSafePwmPercent ?? 100f,
                         FixedSpeedPercent = cfg?.FixedSpeedPercent ?? 50f
                     };
                     newCard.UpdateFromHardware(hwFan);
-                    ActiveFans.Add(newCard);
-                    activeCountChanged = true;
+                    ActiveFans.Insert(visibleIndex, newCard);
                 }
                 else
                 {
+                    int previousIndex = ActiveFans.IndexOf(existing);
+                    if (previousIndex != visibleIndex) ActiveFans.Move(previousIndex, visibleIndex);
                     existing.UpdateFromHardware(hwFan);
-                    var cfg = _settingsService.Current.FanConfigs.FirstOrDefault(c => c.FanIdentifier == hwFan.Identifier);
-                    string expectedName = cfg?.CustomName ?? string.Empty;
+                    string expectedName = !string.IsNullOrWhiteSpace(cfg?.CustomName) ? cfg.CustomName : defaultCustomName;
                     if (existing.CustomName != expectedName)
                     {
                         existing.CustomName = expectedName;
                     }
+                    if (existing.IsCpuFan != isCpu)
+                    {
+                        existing.IsCpuFan = isCpu;
+                    }
+                    if (existing.Mode != mode)
+                    {
+                        existing.Mode = mode;
+                    }
                 }
+                visibleIndex++;
             }
-
-            if (activeCountChanged)
+            while (ActiveFans.Count > visibleIndex)
             {
-                OnPropertyChanged(nameof(HasActiveFans));
+                ActiveFans[visibleIndex].Detach();
+                ActiveFans.RemoveAt(visibleIndex);
             }
+            OnPropertyChanged(nameof(HasActiveFans));
+            OnPropertyChanged(nameof(EmptyText));
+            OnPropertyChanged(nameof(RunningCount));
+            OnPropertyChanged(nameof(HasStall));
         }
     }
 }

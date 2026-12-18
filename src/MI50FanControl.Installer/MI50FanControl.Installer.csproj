@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Payload>$(MSBuildProjectDirectory)/../../Releases/v4.0.7-PawnIO</Payload>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
@@ -9,11 +10,11 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>MI50FanControl_Setup</AssemblyName>
+    <AssemblyName>MI50FanControl_Setup_v4.0.7</AssemblyName>
     <RootNamespace>MI50FanControl.Installer</RootNamespace>
-    <Version>3.0.0</Version>
-    <AssemblyVersion>3.0.0.0</AssemblyVersion>
-    <FileVersion>3.0.0.0</FileVersion>
+    <Version>4.0.7</Version>
+    <AssemblyVersion>4.0.7.0</AssemblyVersion>
+    <FileVersion>4.0.7.0</FileVersion>
     <Product>AMD MI50 Fan Control Setup</Product>
   </PropertyGroup>
 
@@ -24,7 +25,14 @@
     <EmbeddedResource Include="Assets\**" />
     <Resource Include="app.ico" />
     <Resource Include="Assets\**" />
-    <EmbeddedResource Include="app_payload.zip" />
+    <Compile Include="../MI50FanControl/Services/AutoStartService.cs" Link="AutoStartService.cs" />
+    <EmbeddedResource Include="$(Payload)/LHM-Source.zip" LogicalName="LHM-Source.zip" />
+    <EmbeddedResource Include="Fork-LICENSE.txt" LogicalName="Fork-LICENSE.txt" />
+    <EmbeddedResource Include="$(Payload)/MI50FanControl.exe" LogicalName="MI50FanControl.exe" />
+    <EmbeddedResource Include="$(Payload)/PawnIO_setup.exe" LogicalName="PawnIO_setup.exe" />
+    <EmbeddedResource Include="$(Payload)/Assets/app.ico" LogicalName="Assets/app.ico" />
+    <EmbeddedResource Include="$(Payload)/lang/*.json" LogicalName="lang/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(Payload)/TEST-VI.txt" LogicalName="TEST-VI.txt" />
+    <InternalsVisibleTo Include="SetupChecks" />
   </ItemGroup>
-
 </Project>

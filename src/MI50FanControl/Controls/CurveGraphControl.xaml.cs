@@ -223,7 +223,7 @@ namespace MI50FanControl.Controls
                     StrokeThickness = 2,
                     Cursor = System.Windows.Input.Cursors.Hand,
                     Tag = pt,
-                    ToolTip = $"Bấm giữ để kéo chỉnh: {pt.Temperature:F0}°C ➔ {pt.FanSpeedPercent:F0}%"
+                    ToolTip = $"{MI50FanControl.Services.LocalizationService.Instance["DragPoint"]}: {pt.Temperature:F0}°C ➔ {pt.FanSpeedPercent:F0}%"
                 };
 
                 // Mouse interaction events for dragging
@@ -300,7 +300,7 @@ namespace MI50FanControl.Controls
                     Fill = new SolidColorBrush(WpfColor.FromRgb(249, 115, 22)),
                     Stroke = new SolidColorBrush(WpfColor.FromRgb(255, 255, 255)),
                     StrokeThickness = 2,
-                    ToolTip = $"Nhiệt độ hiện tại: {CurrentTemperature:F0}°C ➔ Tốc độ quạt: {curSpeed:F0}%"
+                    ToolTip = $"{MI50FanControl.Services.LocalizationService.Instance["CurrentPoint"]}: {CurrentTemperature:F0}°C ➔ {curSpeed:F0}%"
                 };
                 WpfCanvas.SetLeft(curDot, curX - 6);
                 WpfCanvas.SetTop(curDot, curY - 6);

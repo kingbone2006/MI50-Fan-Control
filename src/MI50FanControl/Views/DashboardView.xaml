@@ -57,7 +57,7 @@
                             </StackPanel>
                         </Border>
 
-                        <TextBlock Text="Core Graphics Clock" Foreground="{StaticResource TextMutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                        <TextBlock Text="{loc:Loc CoreClockCaption}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
 
@@ -73,7 +73,7 @@
                             </StackPanel>
                         </Border>
 
-                        <TextBlock Text="HBM2 Memory Clock" Foreground="{StaticResource TextMutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                        <TextBlock Text="VRAM" Foreground="{StaticResource TextMutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -115,6 +115,10 @@
                 </Grid>
             </Border>
 
+            <TextBlock Text="{Binding TestFeedback}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <Border Background="#471B22" CornerRadius="6" Padding="12" Margin="0,0,0,10" Visibility="{Binding HasStall, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{loc:Loc FanStallWarning}" TextWrapping="Wrap" FontWeight="Bold" Foreground="#FECDD3"/>
+            </Border>
             <!-- Active Fans Section -->
             <TextBlock Text="{loc:Loc ActiveFansCount}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
 
@@ -122,7 +126,7 @@
             <Border Style="{StaticResource ModernCard}" Visibility="{Binding HasActiveFans, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" Padding="24">
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="🌀" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                    <TextBlock Text="{loc:Loc NoActiveFans}" Foreground="{StaticResource TextMutedBrush}" FontSize="13" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding EmptyText}" TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" FontSize="13" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Border>
 
@@ -139,9 +143,9 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="180"/>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="100"/>
+                                    <ColumnDefinition Width="220"/>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="130"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
@@ -152,7 +156,13 @@
 
                                 <!-- Fan Name & Header -->
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Border CornerRadius="3" Padding="4,1" Background="#1E293B" BorderBrush="#38BDF8" BorderThickness="1" VerticalAlignment="Center"
+                                                Visibility="{Binding IsCpuFan, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="CPU" FontSize="9" FontWeight="Bold" Foreground="#38BDF8"/>
+                                        </Border>
+                                    </StackPanel>
                                     <TextBlock Text="{Binding SubtitleText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
                                 </StackPanel>
 
@@ -160,12 +170,13 @@
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                     <TextBlock Text="{loc:Loc LiveRpm}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"/>
                                     <TextBlock Text="{Binding LiveRpmText}" FontSize="15" FontWeight="Bold" Foreground="#38BDF8"/>
+                                    <TextBlock Text="{Binding StateText}" FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 </StackPanel>
 
                                 <!-- PWM % -->
                                 <StackPanel Grid.Column="3" VerticalAlignment="Center">
                                     <TextBlock Text="{loc:Loc CurrentPwm}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10"/>
-                                    <TextBlock Text="{Binding CurrentPwmText}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}"/>
+                                    <TextBlock Text="{Binding CurrentPwmText}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}"/>
                                 </StackPanel>
 
                                 <!-- PWM Mini Visual Bar -->

@@ -73,6 +73,15 @@ namespace MI50FanControl.Services
             }
 
             System.Diagnostics.Debug.WriteLine(entry.DisplayText);
+
+            try
+            {
+                string logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MI50FanControl", "Logs");
+                Directory.CreateDirectory(logDir);
+                string logFile = Path.Combine(logDir, "app.log");
+                File.AppendAllText(logFile, entry.DisplayText + Environment.NewLine);
+            }
+            catch { }
         }
 
         public void Info(string category, string message) => Log(LogLevel.Info, category, message);

@@ -18,7 +18,7 @@ namespace MI50FanControl.Services
         private static LocalizationService? _instance;
         public static LocalizationService Instance => _instance ??= new LocalizationService();
 
-        private Dictionary<string, string> _currentStrings = new();
+        private volatile Dictionary<string, string> _currentStrings = new();
         private string _currentLanguage = "vi";
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -87,36 +87,31 @@ namespace MI50FanControl.Services
 
         private void LoadLanguage(string code)
         {
-            _currentStrings.Clear();
-
-            string langDir = GetLangDirectory();
-            string targetFile = Path.Combine(langDir, $"{code}.json");
-            string fallbackFile = Path.Combine(langDir, "vi.json");
-
-            if (!File.Exists(targetFile))
+            // Publish a complete snapshot: logging may use translations on a worker thread.
+            var strings = new Dictionary<string, string>();
+            foreach (string language in new[] { "en", code }.Distinct())
             {
-                targetFile = fallbackFile;
-            }
-
-            if (File.Exists(targetFile))
-            {
+                if (!language.All(c => char.IsLetterOrDigit(c) || c == '-' || c == '_')) continue;
                 try
                 {
-                    string json = File.ReadAllText(targetFile);
-                    var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
-                    if (dict != null)
-                    {
-                        foreach (var kvp in dict)
-                        {
-                            _currentStrings[kvp.Key] = kvp.Value;
-                        }
-                    }
+                    var path = Path.Combine(GetLangDirectory(), language + ".json");
+                    var values = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path));
+                    if (values != null)
+                        foreach (var pair in values)
+                            if (!string.IsNullOrWhiteSpace(pair.Value)) strings[pair.Key] = pair.Value;
                 }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine($"[LocalizationService] Load error: {ex.Message}");
-                }
+                catch (Exception ex) { Debug.WriteLine(ex.Message); }
             }
+            _currentStrings = strings;
+        }
+
+        public static string T(string key, params object[] values) =>
+            values.Length == 0 ? Instance[key] : Format(Instance[key], values);
+
+        private static string Format(string text, object[] values)
+        {
+            try { return string.Format(text, values); }
+            catch (FormatException) { return text; }
         }
 
         public string GetLangDirectory()

@@ -11,30 +11,33 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>MI50FanControl</AssemblyName>
     <RootNamespace>MI50FanControl</RootNamespace>
-    <Version>3.0.0</Version>
-    <AssemblyVersion>3.0.0.0</AssemblyVersion>
-    <FileVersion>3.0.0.0</FileVersion>
+    <Version>4.0.7</Version>
+    <AssemblyVersion>4.0.7.0</AssemblyVersion>
+    <FileVersion>4.0.7.0</FileVersion>
     <Authors>AMD MI50 Modding Community</Authors>
     <Company>AMD MI50 Fan Control Project</Company>
-    <Product>AMD MI50 / Radeon PRO VII Fan Controller</Product>
-    <Description>Standalone Ring0 Fan Controller for AMD Radeon Instinct MI50 / Radeon PRO VII</Description>
+    <Product>MI50 Fan Control</Product>
+    <Description>PawnIO Fan Controller for GPU</Description>
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="FanIsolation" />
     <Resource Include="Assets\app.ico" />
-    <Content Include="Assets\**">
+    <Resource Include="..\MI50FanControl.Installer\Assets\star.png" Link="Assets\star.png" />
+    <Resource Include="..\..\assets\donate_qr.jpg" Link="Assets\donate_qr.jpg" />
+    <None Update="Assets\app.ico">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    </None>
     <Content Include="lang\**">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Engine\**">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    <Compile Remove="Hardware\DirectSuperIoDriver.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <ProjectReference Include="../Vendor/LHM096/LibreHardwareMonitorLib/LibreHardwareMonitorLib.csproj" />
     <PackageReference Include="System.Management" Version="10.0.11" />
   </ItemGroup>
 

@@ -26,7 +26,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{loc:Loc Motherboard}" Foreground="{StaticResource TextSecondaryBrush}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Motherboard}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Motherboard}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                     </Grid>
 
                     <!-- SuperIO Chip -->
@@ -36,7 +36,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{loc:Loc SuperIoChip}" Foreground="{StaticResource TextSecondaryBrush}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding SuperIoChip}" FontWeight="SemiBold" Foreground="#38BDF8"/>
+                        <TextBlock Grid.Column="1" Text="{Binding SuperIoChip}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#38BDF8"/>
                     </Grid>
 
                     <!-- GPU Model -->
@@ -46,7 +46,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{loc:Loc GpuModel}" Foreground="{StaticResource TextSecondaryBrush}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding GpuModel}" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding GpuModel}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}"/>
                     </Grid>
                 </StackPanel>
             </Border>
@@ -157,7 +157,7 @@
                         <TextBlock Grid.Column="0" Text="{loc:Loc CurrentVersionLabel}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding AppVersionDisplay}" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" FontSize="13" Margin="0,0,8,0"/>
-                            <TextBlock Text="(Build 3.0.0)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                            <TextBlock Text="x64" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
 
                         </StackPanel>
                     </Grid>
@@ -183,6 +183,8 @@
                     </Grid>
                 </StackPanel>
             </Border>
+
+            <Button Content="{loc:Loc SupportTitle}" Click="Support_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,14"/>
 
             <!-- 6. Factory Defaults Reset Card -->
             <Border Style="{StaticResource ModernCard}">

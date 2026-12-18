@@ -35,11 +35,11 @@
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock Text="{loc:Loc UpdateDialogHeader}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <TextBlock Text="Phiên bản hiện tại: " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
-                    <TextBlock Text="v3.0" Foreground="#94A3B8" FontWeight="SemiBold" FontSize="12" Margin="0,0,12,0"/>
+                    <TextBlock x:Name="CurrentLabel" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                    <TextBlock x:Name="CurrentVersionText" Foreground="#94A3B8" FontWeight="SemiBold" FontSize="12" Margin="0,0,12,0"/>
 
-                    <TextBlock Text="➔ Mới nhất: " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
-                    <TextBlock x:Name="NewVersionText" Text="v2.1" Foreground="#38BDF8" FontWeight="Bold" FontSize="12"/>
+                    <TextBlock x:Name="LatestLabel" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                    <TextBlock x:Name="NewVersionText" Foreground="#38BDF8" FontWeight="Bold" FontSize="12"/>
                 </StackPanel>
             </StackPanel>
         </Grid>
@@ -61,7 +61,11 @@
         </Border>
 
         <!-- Progress Bar (Visible during download) -->
-        <StackPanel Grid.Row="2" x:Name="DownloadProgressPanel" Visibility="Collapsed" Margin="0,0,0,14">
+        <StackPanel Grid.Row="2">
+            <CheckBox x:Name="CleanInstall" IsChecked="False" Style="{StaticResource ModernCheckBox}" Margin="0,0,0,12">
+                <TextBlock Text="{loc:Loc CleanInstall}" TextWrapping="Wrap" Width="480" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
+            </CheckBox>
+        <StackPanel x:Name="DownloadProgressPanel" Visibility="Collapsed" Margin="0,0,0,14">
             <Grid Margin="0,0,0,6">
                 <TextBlock x:Name="DownloadStatusText" Text="Đang tải bản cập nhật..." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
                 <TextBlock x:Name="DownloadPercentText" Text="0%" Foreground="#38BDF8" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right"/>
@@ -69,6 +73,7 @@
             <ProgressBar x:Name="DownloadProgressBar" Height="8" Minimum="0" Maximum="100" Value="0" Foreground="{StaticResource AccentCyanBrush}" Background="#1E293B" BorderThickness="0"/>
         </StackPanel>
 
+        </StackPanel>
         <!-- Footer Actions -->
         <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>

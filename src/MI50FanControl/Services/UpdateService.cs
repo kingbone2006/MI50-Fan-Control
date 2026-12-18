@@ -14,13 +14,15 @@ namespace MI50FanControl.Services
         public string Title { get; set; } = string.Empty;
         public string Changelog { get; set; } = string.Empty;
         public string DownloadUrl { get; set; } = string.Empty;
+        public string Digest { get; set; } = string.Empty;
+        public long Size { get; set; }
         public string ReleaseUrl { get; set; } = string.Empty;
     }
 
     public class UpdateService
     {
-        public static readonly Version CurrentVersion = new Version(3, 0, 0);
-        public static readonly string CurrentVersionDisplay = "v3.0";
+        public static readonly Version CurrentVersion = new Version(4, 0, 7);
+        public static readonly string CurrentVersionDisplay = "v4.0.7";
         public const string GitHubApiUrl = "https://api.github.com/repos/kingbone2006/MI50-Fan-Control/releases/latest";
         public const string GitHubRepoUrl = "https://github.com/kingbone2006/MI50-Fan-Control";
 
@@ -46,65 +48,23 @@ namespace MI50FanControl.Services
                 string body = root.TryGetProperty("body", out var bodyEl) ? bodyEl.GetString() ?? "" : "";
                 string htmlUrl = root.TryGetProperty("html_url", out var urlEl) ? urlEl.GetString() ?? "" : "";
 
-                string downloadUrl = "";
-                if (root.TryGetProperty("assets", out var assetsEl) && assetsEl.ValueKind == JsonValueKind.Array)
+                if (!Version.TryParse(tagName.TrimStart('v', 'V'), out var version) || version <= CurrentVersion)
+                    return new UpdateInfo { LatestVersion = tagName, ReleaseUrl = htmlUrl };
+
+                var info = new UpdateInfo { HasUpdate = true, LatestVersion = tagName, Title = name,
+                    Changelog = body, ReleaseUrl = htmlUrl };
+                if (root.TryGetProperty("assets", out var assets))
                 {
-                    foreach (var asset in assetsEl.EnumerateArray())
+                    foreach (var asset in assets.EnumerateArray())
                     {
-                        string assetName = asset.TryGetProperty("name", out var an) ? an.GetString() ?? "" : "";
-                        if (assetName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                        {
-                            downloadUrl = asset.TryGetProperty("browser_download_url", out var dl) ? dl.GetString() ?? "" : "";
-                            break;
-                        }
+                        if (asset.GetProperty("name").GetString() != "MI50FanControl_Setup.exe") continue;
+                        info.DownloadUrl = asset.GetProperty("browser_download_url").GetString() ?? "";
+                        info.Digest = asset.TryGetProperty("digest", out var hash) ? hash.GetString() ?? "" : "";
+                        info.Size = asset.TryGetProperty("size", out var size) ? size.GetInt64() : 0;
+                        break;
                     }
                 }
-
-                if (string.IsNullOrEmpty(downloadUrl))
-                {
-                    downloadUrl = htmlUrl;
-                }
-
-                var cleanTag = tagName.Trim().TrimStart('v', 'V');
-                if (Version.TryParse(cleanTag, out var remoteVer))
-                {
-                    if (remoteVer > CurrentVersion)
-                    {
-                        return new UpdateInfo
-                        {
-                            HasUpdate = true,
-                            LatestVersion = tagName,
-                            Title = string.IsNullOrWhiteSpace(name) ? tagName : name,
-                            Changelog = body,
-                            DownloadUrl = downloadUrl,
-                            ReleaseUrl = htmlUrl
-                        };
-                    }
-                }
-                else
-                {
-                    // Fallback comparison for versions like "2.0"
-                    string[] parts = cleanTag.Split('.');
-                    if (parts.Length >= 2 && int.TryParse(parts[0], out int major) && int.TryParse(parts[1], out int minor))
-                    {
-                        int build = parts.Length >= 3 && int.TryParse(parts[2], out int b) ? b : 0;
-                        var parsedVer = new Version(major, minor, build);
-                        if (parsedVer > CurrentVersion)
-                        {
-                            return new UpdateInfo
-                            {
-                                HasUpdate = true,
-                                LatestVersion = tagName,
-                                Title = string.IsNullOrWhiteSpace(name) ? tagName : name,
-                                Changelog = body,
-                                DownloadUrl = downloadUrl,
-                                ReleaseUrl = htmlUrl
-                            };
-                        }
-                    }
-                }
-
-                return new UpdateInfo { HasUpdate = false, LatestVersion = tagName, ReleaseUrl = htmlUrl };
+                return info;
             }
             catch (Exception ex)
             {
@@ -113,39 +73,42 @@ namespace MI50FanControl.Services
             }
         }
 
-        public async Task<string?> DownloadInstallerAsync(string downloadUrl, IProgress<int>? progress = null)
+        internal static bool IsVerified(Stream file, UpdateInfo info)
         {
+            if (info.Size <= 0 || file.Length != info.Size) return false;
+            file.Position = 0;
+            string digest = "sha256:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(file));
+            return digest.Equals(info.Digest, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public async Task<string?> DownloadInstallerAsync(UpdateInfo info, IProgress<int>? progress = null)
+        {
+            if (!Version.TryParse(info.LatestVersion.TrimStart('v'), out var version) || version <= CurrentVersion ||
+                info.DownloadUrl != $"{GitHubRepoUrl}/releases/download/{info.LatestVersion}/MI50FanControl_Setup.exe" ||
+                info.Digest.Length != 71 || info.Size <= 0) return null;
+            string tempFile = Path.Combine(Path.GetTempPath(), $"MI50FanControl_Setup_{Guid.NewGuid():N}.exe");
             try
             {
-                string tempFile = Path.Combine(Path.GetTempPath(), $"MI50FanControl_Setup_{Guid.NewGuid().ToString().Substring(0, 8)}.exe");
-                using var res = await _http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead);
+                using var res = await _http.GetAsync(info.DownloadUrl, HttpCompletionOption.ResponseHeadersRead);
                 res.EnsureSuccessStatusCode();
-
-                long? totalBytes = res.Content.Headers.ContentLength;
-
-                using var stream = await res.Content.ReadAsStreamAsync();
-                using var fileStream = new FileStream(tempFile, FileMode.Create, FileAccess.Write, FileShare.None, 8192, true);
-
-                var buffer = new byte[8192];
-                long totalRead = 0;
-                int bytesRead;
-
-                while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                using var timeout = new System.Threading.CancellationTokenSource(TimeSpan.FromMinutes(15));
+                using var stream = await res.Content.ReadAsStreamAsync(timeout.Token);
+                using var output = new FileStream(tempFile, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 81920, true);
+                var buffer = new byte[81920];
+                int n;
+                while ((n = await stream.ReadAsync(buffer, timeout.Token)) > 0)
                 {
-                    await fileStream.WriteAsync(buffer, 0, bytesRead);
-                    totalRead += bytesRead;
-                    if (totalBytes.HasValue && totalBytes.Value > 0)
-                    {
-                        int percent = (int)((totalRead * 100) / totalBytes.Value);
-                        progress?.Report(percent);
-                    }
+                    if (output.Position + n > info.Size) throw new InvalidDataException("Unexpected installer size");
+                    await output.WriteAsync(buffer.AsMemory(0,n), timeout.Token);
+                    progress?.Report((int)(100 * output.Position / info.Size));
                 }
-
+                if (!IsVerified(output, info)) throw new InvalidDataException("Setup SHA-256 or length mismatch");
                 return tempFile;
             }
             catch (Exception ex)
             {
-                LogService.Instance.Error("UpdateService", $"Download installer failed: {ex.Message}");
+                try { File.Delete(tempFile); } catch { }
+                LogService.Instance.Error("UpdateService", ex.Message);
                 return null;
             }
         }

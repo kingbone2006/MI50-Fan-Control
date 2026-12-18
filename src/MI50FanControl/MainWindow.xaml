@@ -7,7 +7,7 @@
         xmlns:views="clr-namespace:MI50FanControl.Views"
         xmlns:loc="clr-namespace:MI50FanControl.Converters"
         mc:Ignorable="d"
-        Title="AMD MI50 / Radeon PRO VII Fan Controller" 
+        Title="{Binding SettingsVM.GpuModel, StringFormat=MI50 Fan Control — {0}}" 
         Height="740" Width="1100"
         MinHeight="620" MinWidth="920"
         WindowStartupLocation="CenterScreen"
@@ -53,7 +53,7 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="Assets/app.ico" Width="36" Height="36" Margin="0,0,14,0"/>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Loc AppTitle}" FontWeight="Bold" FontSize="16" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{Binding SettingsVM.GpuModel, StringFormat=MI50 Fan Control — {0}}" MaxWidth="455" TextTrimming="CharacterEllipsis" ToolTip="{Binding SettingsVM.GpuModel}" FontWeight="Bold" FontSize="16" Foreground="{StaticResource TextPrimaryBrush}"/>
                         <TextBlock Text="{loc:Loc Subtitle}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                     </StackPanel>
                 </StackPanel>
@@ -80,7 +80,7 @@
                     <Border Background="#121418" BorderBrush="{StaticResource BorderDarkBrush}" BorderThickness="1" CornerRadius="16" Padding="12,6">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🌀 " FontSize="12"/>
-                            <TextBlock Text="{Binding DashboardVM.ActiveFans.Count}" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" FontSize="13"/>
+                            <TextBlock Text="{Binding DashboardVM.RunningCount}" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" FontSize="13"/>
                             <TextBlock Text="{loc:Loc FanUnit}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="3,0,0,0"/>
                         </StackPanel>
                     </Border>
@@ -167,9 +167,9 @@
 
                 <TextBlock Grid.Column="2" VerticalAlignment="Center" Cursor="Hand">
                     <Hyperlink NavigateUri="https://github.com/kingbone2006" RequestNavigate="Hyperlink_RequestNavigate" TextDecorations="None">
-                        <Run Text="Made with " Foreground="#8B949E" FontSize="11"/>
+                        <Run Text="{loc:Loc MadeWith}" Foreground="#8B949E" FontSize="11"/>
                         <Run Text="❤️" Foreground="#EF4444" FontSize="11"/>
-                        <Run Text=" by kingbone2006" Foreground="#58A6FF" FontWeight="SemiBold" FontSize="11"/>
+                        <Run Text="{loc:Loc MadeBy}" Foreground="#58A6FF" FontWeight="SemiBold" FontSize="11"/>
                     </Hyperlink>
                 </TextBlock>
             </Grid>

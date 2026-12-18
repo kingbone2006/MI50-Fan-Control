@@ -1,0 +1,12 @@
+# Quy trình phát hành — MI50 Fan Control
+
+Chỉ thực hiện sau khi maintainer duyệt. Đây là hướng dẫn, không tự đăng release.
+
+1. Đối chiếu nhánh `main` và release/tag mới nhất của `kingbone2006/MI50-Fan-Control`. Không ghi đè tag đã phát hành. Nếu đã có `v4.0.7` hoặc bản cao hơn, tăng phiên bản ứng dụng, installer, `UpdateService.CurrentVersion`/`CurrentVersionDisplay`, nhãn giao diện, thư mục payload, tài liệu và kiểm thử lại. `v4.0.7` không được báo mới cho người đã chạy 4.0.7.
+2. Hợp nhất source đã duyệt vào lịch sử dự án. Không chép đè mù lên thay đổi cục bộ. Đối chiếu và loại các file cũ đã tracked như bộ cài gốc, app_payload.zip, Engine/SpeedFan, DirectSuperIoDriver và dự án Uninstall cũ. `.gitignore` không loại file đã tracked. Giữ các module PawnIO `.bin` trong thư viện. Không commit file build hoặc thư mục kiểm tra.
+3. Build từ cây sạch theo README, kiểm tra SHA-256, bản quyền và nguồn tương ứng cho thành phần phân phối lại. Thử cài mới và nâng cấp trên Windows x64; kiểm tra thoát khay, hoàn trả BIOS, driver, quạt GPU và gỡ cài đặt. Chỉ phát hành ổn định sau khi đạt kiểm thử phần cứng.
+4. Tạo draft release cho commit đã duyệt. Tag: `v4.0.7`. Tiêu đề: `MI50 Fan Control v4.0.7 — PawnIO (Windows x64)`. Dán nội dung [ghi chú](RELEASE-v4.0.7.md) vào body (app hiển thị văn bản thô). Đính kèm `MI50FanControl_Setup.exe`, `MI50FanControl_v4.0.7_Source.zip`, `SHA256SUMS.txt`. Không đính kèm EXE thứ hai, kể cả PawnIO_setup.exe. Nếu ký hoặc build lại, tạo lại checksum.
+5. Khi được duyệt, publish **stable**, đặt **Latest**, không chọn pre-release. Chỉ push code hay tag sẽ không kích hoạt cập nhật. Nếu còn thử nghiệm, giữ draft hoặc pre-release để không được `/latest` chọn.
+6. Kiểm tra `https://api.github.com/repos/kingbone2006/MI50-Fan-Control/releases/latest`: tag đúng, đúng một asset `.exe`, `browser_download_url` kết thúc bằng `.exe`. Mở `https://github.com/kingbone2006/MI50-Fan-Control/releases/latest/download/MI50FanControl_Setup.exe`, kiểm tra SHA-256 và thử cập nhật từ bản thấp hơn. Xác nhận 4.0.7 không tự báo lại.
+
+Updater từ 4.0.5 yêu cầu asset MI50FanControl_Setup.exe có size, digest sha256 và URL chuẩn của repo. Phiên bản trong EXE phải trùng tag. Luôn giữ duy nhất một EXE cho client cũ. Khi thử OTA sạch kiểm tra cả trường hợp từ chối UAC, sai hash và hủy trước khi gỡ. Không phát hành nếu chưa kiểm tra trên máy thử.

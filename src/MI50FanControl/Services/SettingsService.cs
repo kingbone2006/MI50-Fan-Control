@@ -42,6 +42,12 @@ namespace MI50FanControl.Services
             }
 
             Current = new AppSettings();
+            try
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MI50FanControl");
+                if (key?.GetValue("InstallLanguage") as string == "en") Current.Language = "en";
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex.Message); }
             EnsureDefaults();
             Save();
         }
@@ -61,14 +67,8 @@ namespace MI50FanControl.Services
                 Current.FanConfigs = new();
             }
 
-            // Ensure any fans default to FollowCurve so all connected fans respond to the temperature curve
-            foreach (var cfg in Current.FanConfigs)
-            {
-                if (cfg.Mode == FanControlMode.BiosDefault)
-                {
-                    cfg.Mode = FanControlMode.FollowCurve;
-                }
-            }
+            // Old ordinal IDs must never authorize a PWM write.
+            Current.FanConfigs.RemoveAll(c => c?.FanIdentifier?.StartsWith("PawnIO:", StringComparison.Ordinal) != true);
 
             if (AutoStartService.IsAutoStartEnabled())
             {

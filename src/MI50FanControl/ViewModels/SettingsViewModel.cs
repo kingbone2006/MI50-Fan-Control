@@ -17,9 +17,9 @@ namespace MI50FanControl.ViewModels
         private readonly LocalizationService _loc;
 
         private float _liveCoreTemp = 0;
-        private string _motherboard = "Detecting...";
-        private string _superIoChip = "Detecting...";
-        private string _gpuModel = "AMD Radeon Instinct MI50 / Radeon PRO VII";
+        private string _motherboard = string.Empty;
+        private string _superIoChip = string.Empty;
+        private string _gpuModel = string.Empty;
         private LanguageOption? _selectedLanguage;
         private float _emergencyThreshold = 90f;
         private string _saveStatusMessage = string.Empty;
@@ -71,6 +71,8 @@ namespace MI50FanControl.ViewModels
                     _settingsService.Current.Language = value.Code;
                     _settingsService.Save();
                     _loc.SetLanguage(value.Code);
+                    SaveStatusMessage = CheckUpdateStatus = string.Empty;
+                    RefreshHardwareInfo();
                 }
             }
         }
@@ -238,7 +240,7 @@ namespace MI50FanControl.ViewModels
                 }
                 else
                 {
-                    CheckUpdateStatus = _loc.Get("UpToDate", "✅ Bạn đang sử dụng phiên bản mới nhất (v3.0)!");
+                    CheckUpdateStatus = _loc.Get("UpToDate", "✅ Bạn đang sử dụng phiên bản mới nhất (v4.0.7)!");
                 }
             }
             catch (Exception ex)
@@ -274,6 +276,7 @@ namespace MI50FanControl.ViewModels
             _settingsService.Current.HysteresisDegrees = 2.0f;
             _settingsService.Current.SmoothingRatePercentPerSec = 8.0f;
             _settingsService.Current.PollingIntervalMs = 800;
+            _settingsService.Current.FanConfigs = new();
             _settingsService.Current.CurveProfiles = FanCurveProfile.CreateDefaultProfiles();
             _settingsService.Current.ActiveCurveProfileId = "balanced";
             _settingsService.Current.GlobalManualOverride = false;
@@ -321,19 +324,18 @@ namespace MI50FanControl.ViewModels
 
         public void RefreshHardwareInfo()
         {
-            Motherboard = _superIo.MotherboardName;
-            SuperIoChip = _superIo.SuperIoChipName;
-            GpuModel = _gpu.GpuName;
+            string unknown = _loc.Get("NotDetected", "—");
+            string Display(string name) => string.IsNullOrWhiteSpace(name) ? unknown : name;
+            Motherboard = Display(_superIo.MotherboardName);
+            SuperIoChip = Display(_superIo.SuperIoChipName);
+            GpuModel = Display(_gpu.GpuName);
             EmergencyThreshold = _settingsService.Current.EmergencyTempThreshold;
         }
 
         public void UpdateTelemetry(AmdGpuTelemetryData data)
         {
             LiveCoreTemp = data.CoreTemperature;
-            if (!string.IsNullOrEmpty(data.GpuName) && GpuModel != data.GpuName)
-            {
-                GpuModel = data.GpuName;
-            }
+
         }
     }
 }
